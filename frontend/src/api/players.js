@@ -5,9 +5,22 @@
  */
 
 import { get, post, patch, del } from './client'
+import { i18n } from '../i18n'
 
 export function getPlayerDetails(serverId, name, options = {}) {
-  return get(`/api/servers/${serverId}/players/${encodeURIComponent(name)}/details`, {}, options)
+  const lang = i18n?.global?.locale?.value || 'en'
+  return get(`/api/servers/${serverId}/players/${encodeURIComponent(name)}/details`, { lang }, options)
+}
+
+export function getItemIconUrl(serverId, item) {
+  if (!serverId || !item?.id) return ''
+  const raw = String(item.id)
+  const sep = raw.indexOf(':')
+  const ns = sep >= 0 ? raw.slice(0, sep) : 'minecraft'
+  const path = sep >= 0 ? raw.slice(sep + 1) : raw
+  if (!ns || !path) return ''
+  const encodedPath = path.split('/').map(encodeURIComponent).join('/')
+  return `/api/servers/${encodeURIComponent(serverId)}/items/icon/${encodeURIComponent(ns)}/${encodedPath}`
 }
 
 export function sendPlayerAction(serverId, name, action) {

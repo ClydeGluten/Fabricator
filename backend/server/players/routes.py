@@ -4,9 +4,10 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Response, jsonify, request
 
 from backend.server import storage
+from backend.server.players import assets as player_assets
 from backend.server.players import files as players_files
 from backend.server.players import lastseen as players_lastseen
 from backend.server.players import live as players_live
@@ -125,11 +126,30 @@ def get_online(server_id, server):
 @with_server_lock
 def get_player_details(server_id, server, name):
     try:
-        return jsonify(player_details.get_details(_registry(), server, name))
+        lang = request.args.get("lang", "en")
+        return jsonify(player_details.get_details(_registry(), server, name, lang=lang))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except OSError:
         return jsonify({"error": "Could not read the saved player data."}), 500
+
+
+@players_bp.route("/servers/<server_id>/items/icon/<namespace>/<path:item_name>", methods=["GET"])
+@require_server
+def get_item_icon(server_id, server, namespace, item_name):
+    try:
+        install_path = _registry().resolve_install_path(server)
+        mc_version = server.get("version") or server.get("minecraftVersion")
+        png_bytes = player_assets.get_item_icon_png(install_path, mc_version, namespace, item_name)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    if png_bytes is None:
+        return jsonify({"error": "Item icon not found"}), 404
+    return Response(
+        png_bytes,
+        mimetype="image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 @players_bp.route("/servers/<server_id>/players/<name>/actions", methods=["POST"])

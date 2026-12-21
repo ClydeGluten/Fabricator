@@ -165,6 +165,7 @@ _NEVER = [
     ("GET", "/api/servers/<server_id>/players/state"),
     ("GET", "/api/servers/<server_id>/players/online"),
     ("GET", "/api/servers/<server_id>/players/<name>/details"),
+    ("GET", "/api/servers/<server_id>/items/icon/<namespace>/<path:item_name>"),
     ("POST", "/api/servers/<server_id>/players/<name>/actions"),
     ("POST", "/api/servers/<server_id>/players/whitelist/batch"),
     # players surface (bans / kick / ops / whitelist / known players)

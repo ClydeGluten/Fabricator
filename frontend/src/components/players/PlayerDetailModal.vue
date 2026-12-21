@@ -137,9 +137,9 @@ onBeforeUnmount(() => {
         </form>
       </section>
       <template v-if="data?.available">
-        <InventoryGrid :items="data.inventory" :slots="mainSlots" :label="$t('playerCard.inventory')" />
-        <InventoryGrid :items="data.equipment" :slots="equipmentSlots" :label="$t('playerCard.equipment')" />
-        <InventoryGrid :items="data.enderChest" :slots="enderSlots" :label="$t('playerCard.enderChest')" />
+        <InventoryGrid :items="data.equipment" :slots="equipmentSlots" :label="$t('playerCard.equipment')" :server-id="serverId" variant="equipment" />
+        <InventoryGrid :items="data.inventory" :slots="mainSlots" :label="$t('playerCard.inventory')" :server-id="serverId" variant="inventory" />
+        <InventoryGrid :items="data.enderChest" :slots="enderSlots" :label="$t('playerCard.enderChest')" :server-id="serverId" variant="ender" />
       </template>
     </div>
   </BaseModal>

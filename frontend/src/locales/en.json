@@ -1727,7 +1727,19 @@
     "enderChest": "Ender chest",
     "commandSent": "Command sent to Minecraft. Refresh to check the current state.",
     "onlineOnly": "Controls are available while the server and this player are online.",
-    "noSave": "No readable player data yet. The player may need to join and save first."
+    "noSave": "No readable player data yet. The player may need to join and save first.",
+    "durability": "Durability: {remaining} / {max}",
+    "unbreakable": "Unbreakable",
+    "armorTrim": "Upgrade:",
+    "contents": "Contents:",
+    "hotbar": "Hotbar",
+    "slots": {
+      "head": "Helmet",
+      "chest": "Chestplate",
+      "legs": "Leggings",
+      "feet": "Boots",
+      "offhand": "Offhand"
+    }
   },
   "whitelistEditor": {
     "title": "Whitelist",
