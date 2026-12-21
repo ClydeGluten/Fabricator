@@ -96,6 +96,37 @@ def test_mod_jar_icon_extraction_2d_block_and_animated(tmp_servers_root):
     assert assets.get_item_icon_png(install, "26.3", "mymod", "nonexistent") is None
 
 
+def test_vanilla_shield_uses_entity_texture_not_planks(tmp_servers_root):
+    root = Path(tmp_servers_root)
+    install = root / "servers" / "srv_shield"
+    install.mkdir(parents=True, exist_ok=True)
+    vanilla_dir = root / ".cache" / "mc-assets" / "26.3"
+    vanilla_dir.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(vanilla_dir / assets._VANILLA_ZIP_NAME, "w") as zf:
+        zf.writestr(
+            "assets/minecraft/models/item/shield.json",
+            json.dumps({"textures": {"particle": "block/dark_oak_planks"}}),
+        )
+        zf.writestr("assets/minecraft/textures/block/dark_oak_planks.png", _png_bytes(16, 16, (90, 50, 20, 255)))
+        # Shield entity sheet: iron rim at (1..12, 1..22) distinct from planks
+        sheet = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        for y in range(1, 23):
+            for x in range(1, 13):
+                is_rim = x in (1, 12) or y in (1, 22)
+                sheet.putpixel((x, y), (180, 180, 190, 255) if is_rim else (120, 80, 40, 255))
+        buf = io.BytesIO()
+        sheet.save(buf, format="PNG")
+        zf.writestr("assets/minecraft/textures/entity/shield_base_nopattern.png", buf.getvalue())
+
+    png = assets.get_item_icon_png(install, "26.3", "minecraft", "shield")
+    assert png is not None
+    img = Image.open(io.BytesIO(png))
+    assert img.size == (32, 32)
+    # Shield is tall & centered: left/right margins are transparent, rim is metallic gray
+    assert img.getpixel((0, 16))[3] == 0
+    assert img.getpixel((8, 2))[:3] == (180, 180, 190)
+
+
 def test_mod_translations_ru_and_en(tmp_servers_root):
     install = Path(tmp_servers_root) / "servers" / "srv_lang"
     _make_mod_jar(install / "mods" / "mymod-1.0.jar")

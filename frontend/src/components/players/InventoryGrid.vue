@@ -442,8 +442,8 @@ onBeforeUnmount(() => {
 }
 
 .mc-grid--equipment {
-  grid-template-columns: repeat(auto-fill, minmax(46px, 54px));
-  gap: 6px;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
 }
 
 /* Classic recessed square Minecraft slot */

@@ -20,7 +20,7 @@ export function getItemIconUrl(serverId, item) {
   const path = sep >= 0 ? raw.slice(sep + 1) : raw
   if (!ns || !path) return ''
   const encodedPath = path.split('/').map(encodeURIComponent).join('/')
-  return `/api/servers/${encodeURIComponent(serverId)}/items/icon/${encodeURIComponent(ns)}/${encodedPath}`
+  return `/api/servers/${encodeURIComponent(serverId)}/items/icon/${encodeURIComponent(ns)}/${encodedPath}?v=3`
 }
 
 export function sendPlayerAction(serverId, name, action) {

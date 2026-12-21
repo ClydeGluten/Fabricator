@@ -136,6 +136,41 @@ def _vanilla_dir(mc_version: Optional[str]) -> Path:
     return _cache_root() / "mc-assets" / _safe_version_key(mc_version)
 
 
+_VANILLA_ZIP_NAME = "vanilla-assets-v3.zip"
+_ICON_CACHE_SCHEMA = "v3"
+
+_BANNER_COLORS: dict[str, tuple[int, int, int]] = {
+    "white": (249, 255, 254),
+    "orange": (249, 128, 29),
+    "magenta": (199, 78, 189),
+    "light_blue": (58, 179, 218),
+    "yellow": (254, 216, 61),
+    "lime": (128, 199, 31),
+    "pink": (243, 139, 170),
+    "gray": (71, 79, 82),
+    "light_gray": (157, 157, 151),
+    "cyan": (22, 156, 156),
+    "purple": (137, 50, 184),
+    "blue": (60, 68, 170),
+    "brown": (131, 84, 50),
+    "green": (94, 124, 22),
+    "red": (176, 46, 38),
+    "black": (29, 29, 33),
+}
+
+_ENTITY_TEXTURE_PREFIXES = (
+    "textures/entity/shield_base",
+    "textures/entity/shield/shield_base",
+    "textures/entity/chest/",
+    "textures/entity/shulker/",
+    "textures/entity/banner_base",
+    "textures/entity/banner/banner_base",
+    "textures/entity/bed/",
+    "textures/entity/conduit/",
+    "textures/entity/decorated_pot/",
+)
+
+
 def _wanted_vanilla_entry(name: str) -> bool:
     if not name.startswith("assets/minecraft/"):
         return False
@@ -146,6 +181,8 @@ def _wanted_vanilla_entry(name: str) -> bool:
         return True
     if sub.startswith(("textures/item/", "textures/block/")) and sub.endswith(".png"):
         return True
+    if sub.endswith(".png") and sub.startswith(_ENTITY_TEXTURE_PREFIXES):
+        return True
     return False
 
 
@@ -154,14 +191,14 @@ def _allow_remote_fetch() -> bool:
 
 
 def ensure_vanilla_assets(mc_version: Optional[str]) -> Optional[Path]:
-    """Ensure compact ``vanilla-assets.zip`` exists for ``mc_version``.
+    """Ensure compact ``vanilla-assets-v2.zip`` exists for ``mc_version``.
 
-    Returns the path to ``vanilla-assets.zip`` or ``None`` if unavailable
+    Returns the path to ``vanilla-assets-v2.zip`` or ``None`` if unavailable
     (offline or download error). Safe for concurrent calls.
     """
     ver_key = _safe_version_key(mc_version)
     target_dir = _vanilla_dir(ver_key)
-    zip_path = target_dir / "vanilla-assets.zip"
+    zip_path = target_dir / _VANILLA_ZIP_NAME
     if zip_path.is_file():
         return zip_path
 
@@ -196,7 +233,7 @@ def _find_any_cached_vanilla_zip() -> Optional[Path]:
     root = _cache_root() / "mc-assets"
     if not root.is_dir():
         return None
-    candidates = sorted(root.glob("*/vanilla-assets.zip"), key=lambda p: p.stat().st_mtime, reverse=True)
+    candidates = sorted(root.glob(f"*/{_VANILLA_ZIP_NAME}"), key=lambda p: p.stat().st_mtime, reverse=True)
     return candidates[0] if candidates else None
 
 
@@ -618,11 +655,111 @@ def _render_isometric_cube(
     return canvas
 
 
+def _load_raw_png(reader: _CombinedAssetReader, asset_path: str) -> Optional[Image.Image]:
+    raw = reader.read_bytes(asset_path)
+    if raw is None:
+        return None
+    try:
+        return Image.open(io.BytesIO(raw)).convert("RGBA")
+    except Exception:
+        return None
+
+
+def _render_special_vanilla_item(
+    reader: _CombinedAssetReader,
+    item_name: str,
+) -> Optional[Image.Image]:
+    """Render entity-baked vanilla items (shield, chests, shulker boxes, banners)."""
+    # 1. Shield (64x64 entity sheet: front face is at (1, 1, 13, 23) = 12x22 px)
+    if item_name == "shield":
+        sheet = (
+            _load_raw_png(reader, "assets/minecraft/textures/entity/shield/shield_base_nopattern.png")
+            or _load_raw_png(reader, "assets/minecraft/textures/entity/shield_base_nopattern.png")
+            or _load_raw_png(reader, "assets/minecraft/textures/entity/shield/shield_base.png")
+            or _load_raw_png(reader, "assets/minecraft/textures/entity/shield_base.png")
+        )
+        if sheet is not None and sheet.width >= 14 and sheet.height >= 24:
+            scale = max(1, sheet.width // 64)
+            front = sheet.crop((1 * scale, 1 * scale, 13 * scale, 23 * scale))
+            resized = front.resize((16, 29), Image.Resampling.NEAREST)
+            canvas = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+            canvas.paste(resized, (8, 2), resized)
+            return canvas
+
+    # 2. Chests (64x64 entity sheet, MC 1.15+ layout)
+    chest_tex_map = {
+        "chest": "assets/minecraft/textures/entity/chest/normal.png",
+        "trapped_chest": "assets/minecraft/textures/entity/chest/trapped.png",
+        "ender_chest": "assets/minecraft/textures/entity/chest/ender.png",
+    }
+    if item_name in chest_tex_map:
+        sheet = _load_raw_png(reader, chest_tex_map[item_name])
+        if sheet is not None and sheet.width >= 64 and sheet.height >= 64:
+            s = max(1, sheet.width // 64)
+            top = sheet.crop((14 * s, 0, 28 * s, 14 * s))
+            front = Image.new("RGBA", (14 * s, 15 * s), (0, 0, 0, 0))
+            front.paste(sheet.crop((14 * s, 14 * s, 28 * s, 19 * s)), (0, 0))
+            front.paste(sheet.crop((14 * s, 33 * s, 28 * s, 43 * s)), (0, 5 * s))
+            latch = sheet.crop((1 * s, 1 * s, 3 * s, 5 * s))
+            front.paste(latch, (6 * s, 3 * s), latch)
+
+            side = Image.new("RGBA", (14 * s, 15 * s), (0, 0, 0, 0))
+            side.paste(sheet.crop((0, 14 * s, 14 * s, 19 * s)), (0, 0))
+            side.paste(sheet.crop((0, 33 * s, 14 * s, 43 * s)), (0, 5 * s))
+            return _render_isometric_cube(top, front, side, size=32)
+
+    # 3. Shulker boxes (64x64 entity sheet)
+    if item_name == "shulker_box" or item_name.endswith("_shulker_box"):
+        color = item_name[: -len("_shulker_box")] if item_name.endswith("_shulker_box") else ""
+        tex_name = f"shulker_{color}.png" if color else "shulker.png"
+        sheet = _load_raw_png(reader, f"assets/minecraft/textures/entity/shulker/{tex_name}")
+        if sheet is not None and sheet.width >= 64 and sheet.height >= 64:
+            s = max(1, sheet.width // 64)
+            top = sheet.crop((16 * s, 0, 32 * s, 16 * s))
+            side = Image.new("RGBA", (16 * s, 16 * s), (0, 0, 0, 0))
+            base_part = sheet.crop((0, 44 * s, 16 * s, 52 * s))
+            lid_part = sheet.crop((0, 16 * s, 16 * s, 28 * s))
+            side.paste(base_part, (0, 8 * s), base_part)
+            side.paste(lid_part, (0, 0), lid_part)
+            return _render_isometric_cube(top, side, side, size=32)
+
+    # 4. Banners (64x64 banner_base.png tinted by color)
+    if item_name.endswith("_banner"):
+        color_key = item_name[: -len("_banner")]
+        rgb = _BANNER_COLORS.get(color_key)
+        sheet = (
+            _load_raw_png(reader, "assets/minecraft/textures/entity/banner/banner_base.png")
+            or _load_raw_png(reader, "assets/minecraft/textures/entity/banner_base.png")
+        )
+        if rgb and sheet is not None and sheet.width >= 64 and sheet.height >= 64:
+            s = max(1, sheet.width // 64)
+            cloth = _multiply_tint(sheet.crop((1 * s, 1 * s, 21 * s, 41 * s)), rgb)
+            cloth_small = cloth.resize((12, 24), Image.Resampling.NEAREST)
+            canvas = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+            pole_color = (143, 119, 72, 255)
+            for y in range(2, 30):
+                canvas.putpixel((15, y), pole_color)
+                canvas.putpixel((16, y), pole_color)
+            for x in range(9, 23):
+                canvas.putpixel((x, 2), pole_color)
+                canvas.putpixel((x, 3), pole_color)
+            canvas.paste(cloth_small, (10, 4), cloth_small)
+            return canvas
+
+    return None
+
+
 def _compose_icon_image(
     reader: _CombinedAssetReader,
     ns: str,
     item_name: str,
 ) -> Optional[Image.Image]:
+    # 0. Entity-rendered vanilla items whose item model only specifies a particle texture
+    if ns == "minecraft":
+        special = _render_special_vanilla_item(reader, item_name)
+        if special is not None:
+            return special
+
     # 1. Resolve model reference via MC 1.21.4+ items/<name>.json or classic models/item/<name>.json
     model_ref: Optional[str] = None
     item_def = reader.read_json(f"assets/{ns}/items/{item_name}.json")
@@ -700,8 +837,8 @@ def get_item_icon_png(
     mod_index = _get_mod_index(install_path)
     ver_key = _safe_version_key(mc_version)
 
-    # Disk icon cache keyed by version + mods signature so icons load in <1ms
-    icon_cache_dir = _cache_root() / "mc-icons" / f"{ver_key}-{mod_index.signature}"
+    # Disk icon cache keyed by schema + version + mods signature so icons load in <1ms
+    icon_cache_dir = _cache_root() / "mc-icons" / f"{_ICON_CACHE_SCHEMA}-{ver_key}-{mod_index.signature}"
     safe_file = f"{ns}__{name.replace('/', '__')}.png"
     cached_png = icon_cache_dir / safe_file
     if cached_png.is_file():
