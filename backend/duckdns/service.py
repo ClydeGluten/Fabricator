@@ -134,10 +134,11 @@ def _save_state(state: dict[str, Any]) -> None:
     fd, tmp_str = tempfile.mkstemp(prefix=".duckdns-", dir=str(target.parent))
     tmp = Path(tmp_str)
     try:
-        try:
-            os.fchmod(fd, 0o600)
-        except OSError:
-            pass
+        if hasattr(os, "fchmod"):
+            try:
+                os.fchmod(fd, 0o600)
+            except OSError:
+                pass
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(state, fh, indent=2, sort_keys=True)
         os.replace(tmp, target)
