@@ -6,6 +6,7 @@ import AppButton from '../../components/ui/AppButton.vue'
 import { installedModDisplayName, installedModInitial } from '../../utils/installedModDisplay'
 import { useServerStore } from '../../stores/server'
 import { usePlayitStore } from '../../stores/playit'
+import { useDuckdnsStore } from '../../stores/duckdns'
 import { useAuthStore } from '../../stores/auth'
 import { usePreferencesStore } from '../../stores/preferences'
 import { copyToClipboard } from '../../utils/clipboard'
@@ -14,6 +15,7 @@ import { t } from '../../i18n'
 
 const store = useServerStore()
 const playit = usePlayitStore()
+const duckdns = useDuckdnsStore()
 const prefs = usePreferencesStore()
 const auth = useAuthStore()
 
@@ -111,6 +113,12 @@ const playitLive = computed(() =>
   Boolean(playitTunnel.value?.address && !playitTunnel.value?.disabled_reason)
 )
 
+const duckdnsAddress = computed(() =>
+  duckdns.addressForServer(store.server?.id, store.server?.port)
+)
+const duckdnsLive = computed(() => Boolean(duckdnsAddress.value))
+const hasExternalAddress = computed(() => playitLive.value || duckdnsLive.value)
+
 // TPS is the number that says whether the server is keeping up — CPU% does not.
 // null whenever the runtime isn't reporting it (stopped, or not yet sampled).
 const tpsDisplay = computed(() => {
@@ -150,6 +158,7 @@ const localAddress = computed(() => {
 const copiedKey = ref('')
 let _copyTimeout = null
 let _unsubscribePlayit = null
+let _unsubscribeDuckdns = null
 
 async function copyValue(key, value) {
   if (!value) return
@@ -166,12 +175,17 @@ async function copyValue(key, value) {
 onMounted(() => {
   if (auth.managed) return
   _unsubscribePlayit = playit.subscribe()
+  _unsubscribeDuckdns = duckdns.subscribe()
 })
 
 onUnmounted(() => {
   if (_unsubscribePlayit) {
     _unsubscribePlayit()
     _unsubscribePlayit = null
+  }
+  if (_unsubscribeDuckdns) {
+    _unsubscribeDuckdns()
+    _unsubscribeDuckdns = null
   }
   if (_copyTimeout) clearTimeout(_copyTimeout)
 })
@@ -315,7 +329,7 @@ onUnmounted(() => {
         <Panel :title="$t('overview.connection')">
           <dl class="overview-page__conn">
             <div v-if="localAddress" class="overview-page__conn-row">
-              <dt class="overview-page__conn-label">{{ playitLive ? $t('overview.local') : $t('overview.address') }}</dt>
+              <dt class="overview-page__conn-label">{{ hasExternalAddress ? $t('overview.local') : $t('overview.address') }}</dt>
               <dd class="overview-page__conn-value">
                 <code>{{ localAddress }}</code>
                 <button
@@ -342,6 +356,20 @@ onUnmounted(() => {
               </dd>
             </div>
 
+            <div v-if="duckdnsLive" class="overview-page__conn-row">
+              <dt class="overview-page__conn-label">{{ $t('overview.duckdns') }}</dt>
+              <dd class="overview-page__conn-value">
+                <code :title="duckdnsAddress">{{ duckdnsAddress }}</code>
+                <button
+                  type="button"
+                  class="overview-page__conn-copy"
+                  :class="{ 'is-confirmed': copiedKey === 'duckdns' }"
+                  :aria-label="copiedKey === 'duckdns' ? $t('common.copied') : $t('overview.copyDuckdnsAddress')"
+                  @click="copyValue('duckdns', duckdnsAddress)"
+                >{{ copiedKey === 'duckdns' ? $t('common.copied') : $t('common.copy') }}</button>
+              </dd>
+            </div>
+
             <div class="overview-page__conn-row">
               <dt class="overview-page__conn-label">{{ $t('overview.port') }}</dt>
               <dd class="overview-page__conn-value">
@@ -352,6 +380,7 @@ onUnmounted(() => {
 
           <p class="overview-page__conn-note">
             <template v-if="playitLive">{{ $t('overview.noteWithTunnel') }}</template>
+            <template v-else-if="duckdnsLive">{{ $t('overview.noteWithDuckdns') }}</template>
             <template v-else>{{ $t('overview.noteLocalOnly') }}</template>
           </p>
         </Panel>

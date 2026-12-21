@@ -12,6 +12,7 @@ import { useServerStore } from '../../stores/server'
 import { usePreferencesStore } from '../../stores/preferences'
 import { version as appVersion } from '../../../package.json'
 import { getUpdateStatus } from '../../api/servers'
+import { SUPPORTED_LOCALES } from '../../i18n'
 import { availableSettingsSections, settingsSectionLabel } from '../../utils/settingsSections'
 
 const auth = useAuthStore()
@@ -214,6 +215,29 @@ onMounted(async () => {
     </Panel>
 
     <Panel v-if="activeSection === 'display'" :title="$t('settings.sections.display')">
+      <div class="general-settings__select-row">
+        <div class="general-settings__select-text">
+          <label for="display-language-select" class="general-settings__select-label">
+            {{ $t('settings.display.language') }}
+          </label>
+          <span class="general-settings__select-hint">
+            {{ $t('settings.display.languageHint') }}
+          </span>
+        </div>
+        <select
+          id="display-language-select"
+          v-model="prefs.locale"
+          class="general-settings__select"
+        >
+          <option
+            v-for="loc in SUPPORTED_LOCALES"
+            :key="loc.code"
+            :value="loc.code"
+          >
+            {{ loc.label }}
+          </option>
+        </select>
+      </div>
       <ToggleRow
         :model-value="prefs.memoryUnit === 'MB'"
         :label="$t('settings.display.ramMb')"
@@ -447,6 +471,55 @@ onMounted(async () => {
   font-size: var(--text-xs);
   color: var(--text-muted);
   line-height: var(--leading-normal);
+}
+
+.general-settings__select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.general-settings__select-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.general-settings__select-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: var(--leading-tight);
+}
+
+.general-settings__select-hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: var(--leading-normal);
+}
+
+.general-settings__select {
+  flex-shrink: 0;
+  min-width: 140px;
+  height: 32px;
+  padding: 0 var(--space-3);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.general-settings__select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .general-settings__about {

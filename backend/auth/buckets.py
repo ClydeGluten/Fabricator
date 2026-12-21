@@ -118,6 +118,12 @@ _NEVER = [
     ("POST", "/api/playit/stop"),
     ("POST", "/api/playit/reset"),
     ("GET", "/api/playit/status"),
+    # duckdns (whole surface — holds external DDNS account token)
+    ("GET", "/api/duckdns/status"),
+    ("PUT", "/api/duckdns/config"),
+    ("PUT", "/api/duckdns/servers/<server_id>"),
+    ("POST", "/api/duckdns/sync"),
+    ("POST", "/api/duckdns/reset"),
     # backups: exfil / file-overwrite / destructive (snapshot delete included)
     ("GET", "/api/servers/<server_id>/snapshots/<snapshot_id>/download"),
     ("POST", "/api/servers/<server_id>/snapshots/<snapshot_id>/restore"),

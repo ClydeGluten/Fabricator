@@ -44,6 +44,7 @@ const ROUTE_TITLE = {
   ServerBackups:  'nav.backups',
   ServerSchedules: 'nav.schedules',
   ServerPlayit:   'nav.playit',
+  ServerDuckdns:  'nav.duckdns',
   ServerSettings: 'nav.properties',
   ServerGeneralSettings: 'nav.settings'
 }

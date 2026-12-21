@@ -72,6 +72,7 @@
     "backups": "Backups",
     "schedules": "Schedules",
     "playit": "playit.gg",
+    "duckdns": "DuckDNS",
     "properties": "Properties",
     "settings": "Settings"
   },
@@ -440,7 +441,7 @@
       "autostart": "Auto-start",
       "autostartDescription": "What happens to this server when Fabricator starts up.",
       "display": "Display",
-      "displayDescription": "Units and readouts used across the interface.",
+      "displayDescription": "Language, units and readouts used across the interface.",
       "java": "Java",
       "javaDescription": "Installed runtimes, and installing new ones.",
       "mcp": "MCP",
@@ -470,6 +471,8 @@
       "updateFailed": "Failed to update auto-start"
     },
     "display": {
+      "language": "Interface language",
+      "languageHint": "Changes the language across the Fabricator interface.",
       "ramMb": "Show RAM in MB on the Overview",
       "ramMbHint": "Off shows the Overview RAM readout in gigabytes; on shows megabytes. Display only — it does not change how much memory the server is allocated.",
       "cpuTotal": "Show total CPU across all cores",
@@ -503,11 +506,14 @@
     "local": "Local",
     "address": "Address",
     "public": "Public",
+    "duckdns": "DuckDNS",
     "port": "Port",
     "copyAddress": "Copy address",
     "copyPublicAddress": "Copy public address",
+    "copyDuckdnsAddress": "Copy DuckDNS address",
     "noteWithTunnel": "Local works on your own network; public works from anywhere.",
-    "noteLocalOnly": "Reachable on your network. For access from outside it, set up a tunnel on the playit.gg tab or forward the port on your router."
+    "noteWithDuckdns": "Local works on your own network; DuckDNS points to your public IP (requires port forwarding on your router).",
+    "noteLocalOnly": "Reachable on your network. For access from outside it, set up a tunnel on the playit.gg tab or bind a domain on the DuckDNS tab."
   },
   "console": {
     "levelFilter": "Console filter",
@@ -1196,6 +1202,84 @@
     "copied": "Copied!",
     "copyAddress": "Copy address",
     "waitingForAddress": "Found a tunnel for port {port} — waiting for its public address…"
+  },
+  "duckdns": {
+    "title": "DuckDNS",
+    "accountTitle": "DuckDNS account",
+    "addressTitle": "This server's DuckDNS address",
+    "openDashboard": "Open duckdns.org (opens in a new tab)",
+    "dashboard": "duckdns.org",
+    "scope": "These controls manage the {shared} DuckDNS account token for {all} servers, not just this one.",
+    "scopeShared": "shared",
+    "scopeAll": "all",
+    "step1": "Open duckdns.org and sign in with Google, GitHub, Reddit, or X.",
+    "step2": "Create a subdomain (if you don't have one yet) and copy your account token from the top of the DuckDNS page.",
+    "step3": "Paste your account token below to enable automatic IP updates.",
+    "oauthNote": "DuckDNS uses OAuth only for signing in on duckdns.org itself — third-party apps authenticate with your static DuckDNS account token.",
+    "connect": "Connect DuckDNS",
+    "updateNow": "Update now",
+    "syncing": "Updating…",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pausedShort": "Paused",
+    "editAccount": "Edit settings",
+    "notSet": "Not set",
+    "useDefault": "Use shared default",
+    "unbind": "Unbind",
+    "sourceServer": "Server-specific",
+    "sourceDefault": "Shared default",
+    "copied": "Copied!",
+    "copyAddress": "Copy DuckDNS address",
+    "failedTitle": "DuckDNS update failed",
+    "deferralUnconfigured": "Connect your DuckDNS account above to bind a domain to this server.",
+    "noSubdomainYet": "No DuckDNS subdomain is bound to this server yet. Enter one below or set a shared default in account settings.",
+    "portForwardNote": "DuckDNS points directly to your public IP — make sure port {port} (TCP/UDP) is forwarded on your router.",
+    "intervalMinutes": "Every {count} min",
+    "status": {
+      "active": "Auto-update active.",
+      "waitingForDomain": "Account connected — bind a subdomain below to start syncing.",
+      "syncing": "Updating DuckDNS…",
+      "paused": "Auto-update paused.",
+      "error": "Last DuckDNS update failed."
+    },
+    "meta": {
+      "token": "Token",
+      "publicIp": "Public IP",
+      "lastSync": "Last sync",
+      "interval": "Auto-update",
+      "defaultSubdomain": "Shared subdomain"
+    },
+    "fields": {
+      "token": "Account token",
+      "newToken": "New account token (optional)",
+      "tokenPlaceholder": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+      "keepTokenPlaceholder": "Leave blank to keep current token",
+      "defaultSubdomain": "Shared default subdomain (optional)",
+      "defaultSubdomainHint": "Used automatically for any server without its own subdomain.",
+      "serverSubdomain": "Subdomain for this server",
+      "serverSubdomainHint": "Enter a subdomain created in your DuckDNS account (for example, my-mc-server).",
+      "serverSubdomainHintWithDefault": "Leave blank to inherit {domain}, or enter a separate subdomain for this server.",
+      "subdomainPlaceholder": "my-minecraft-server",
+      "interval": "Update interval"
+    },
+    "disconnect": {
+      "title": "Disconnect DuckDNS?",
+      "message": "This stops automatic DuckDNS updates and deletes the saved account token and all server subdomain bindings.",
+      "confirm": "Disconnect"
+    },
+    "errors": {
+      "tokenRequired": "Paste your DuckDNS account token to connect."
+    },
+    "toasts": {
+      "connected": "DuckDNS account connected.",
+      "saved": "DuckDNS settings saved.",
+      "synced": "DuckDNS IP updated.",
+      "paused": "DuckDNS auto-update paused.",
+      "resumed": "DuckDNS auto-update resumed.",
+      "disconnected": "DuckDNS disconnected.",
+      "serverSaved": "Server DuckDNS subdomain saved.",
+      "serverCleared": "Server-specific subdomain cleared."
+    }
   },
   "java": {
     "title": "Java",

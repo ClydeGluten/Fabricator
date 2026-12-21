@@ -161,6 +161,11 @@ def _graceful_stop() -> None:
         playit_agent.stop()
     except Exception as exc:
         logger.debug("playit stop on shutdown skipped: %s", exc)
+    try:
+        from backend.duckdns import service as duckdns_service
+        duckdns_service.stop_updater()
+    except Exception as exc:
+        logger.debug("duckdns stop on shutdown skipped: %s", exc)
 
 
 # ============================================
@@ -208,6 +213,12 @@ def main() -> None:
             playit_agent.start()
     except Exception as exc:
         logger.warning("playit auto-start failed: %s", exc)
+
+    try:
+        from backend.duckdns import service as duckdns_service
+        duckdns_service.start_if_configured()
+    except Exception as exc:
+        logger.warning("duckdns auto-start failed: %s", exc)
 
     # Auto-start Minecraft servers per their persisted ``autoStart`` mode
     # (always / last-state). Reads the run-state snapshot synchronously now —

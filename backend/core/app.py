@@ -15,6 +15,7 @@ from backend.system.routes import system_bp
 from backend.backups.routes import backups_bp
 from backend.server.players.routes import players_bp
 from backend.playit.routes import playit_bp
+from backend.duckdns.routes import duckdns_bp
 from backend.integrations.routes import integrations_bp
 from backend.schedules.routes import schedules_bp
 from backend.backups.scheduler import init_scheduler
@@ -60,6 +61,7 @@ def create_app() -> Flask:
     app.register_blueprint(backups_bp)
     app.register_blueprint(players_bp)
     app.register_blueprint(playit_bp)
+    app.register_blueprint(duckdns_bp)
     app.register_blueprint(integrations_bp)
     app.register_blueprint(schedules_bp)
 

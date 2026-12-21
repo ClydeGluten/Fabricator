@@ -8,6 +8,7 @@
 
 import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
+import { applyLocale, resolveInitialLocale } from '../i18n'
 
 const STORAGE_KEY = 'fabricator.preferences'
 
@@ -60,5 +61,12 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const modSort = ref(persisted.modSort === 'filename' ? 'filename' : 'name')
   watch(modSort, (mode) => persist({ modSort: mode }))
 
-  return { cpuDisplayMode, memoryUnit, showHeapStats, modSort }
+  // Interface language ('en' or 'ru'). Syncs live with vue-i18n and <html lang>.
+  const locale = ref(resolveInitialLocale())
+  watch(locale, (code) => {
+    const normalized = applyLocale(code)
+    persist({ locale: normalized })
+  })
+
+  return { locale, cpuDisplayMode, memoryUnit, showHeapStats, modSort }
 })
